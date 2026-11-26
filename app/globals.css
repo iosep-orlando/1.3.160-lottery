@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* La Bolilla. El objeto de la lotería argentina es la bolilla de madera
+   que sale del bolillero: es el único elemento llamativo (los números de la
+   grilla, el resultado). Todo lo demás es papel de boleto: azul de imprenta
+   sobre un blanco frío, y un rojo de sello para lo que ya no se puede. */
+
+@theme inline {
+  --font-sans: var(--font-atkinson);
+  --font-display: var(--font-shoulders);
+  --color-inst: #1c3d8c; /* azul boleto: botones, enlaces, el número elegido */
+  --color-inst-text: #ffffff;
+  --color-hoja: #f2f4f8;
+  --color-tinta: #14213d;
+  --color-muted: #55607a;
+  --color-line: #d6dbe6;
+  --color-madera: #f1d9a8;
+  --color-madera-borde: #b98a4e;
+  --color-sello: #b4232a;
+  --color-ok: #17734a;
+  --color-alerta: #8a5a00;
+  --color-error: #b42318;
+}
+
+.titulo {
+  font-family: var(--font-shoulders);
+  font-weight: 800;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* La bolilla: madera clara con luz arriba a la izquierda y el número
+   pintado en tinta. El tamaño lo da --size. */
+.bolilla {
+  --size: 2.75rem;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  display: inline-grid;
+  place-items: center;
+  font-family: var(--font-shoulders);
+  font-weight: 800;
+  font-size: calc(var(--size) * 0.46);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-tinta);
+  background: radial-gradient(circle at 32% 28%, #fff7e6 0%, #f1d9a8 38%, #d9b277 78%, #b98a4e 100%);
+  box-shadow:
+    inset -2px -3px 5px rgb(110 70 20 / 0.28),
+    0 1px 2px rgb(20 33 61 / 0.25);
+}
+
+/* En la grilla: libre, elegida, vendida. */
+.bolilla-libre:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    inset -2px -3px 5px rgb(110 70 20 / 0.28),
+    0 3px 6px rgb(20 33 61 / 0.3);
+}
+.bolilla-elegida {
+  color: #fff;
+  background: radial-gradient(circle at 32% 28%, #5d7fd0 0%, #1c3d8c 55%, #12295f 100%);
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 5px var(--color-inst);
+}
+.bolilla-vendida {
+  color: #8a93a8;
+  background: #e6e9f0;
+  box-shadow: inset 0 0 0 1px #d6dbe6;
+  text-decoration: line-through;
+  text-decoration-color: var(--color-sello);
+  text-decoration-thickness: 2px;
+}
+.bolilla-ganadora {
+  box-shadow:
+    0 0 0 3px #fff,
+    0 0 0 6px var(--color-ok);
+}
+
+/* La bolilla del resultado entra rodando, una sola vez. */
+@keyframes rueda {
+  0% {
+    opacity: 0;
+    transform: translateX(-140%) rotate(-300deg);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(4%) rotate(10deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0);
+  }
+}
+.bolilla-rueda {
+  animation: rueda 0.9s cubic-bezier(0.25, 0.8, 0.35, 1) 0.2s both;
+}
+
+/* El boleto: los semicírculos troquelados a los costados. */
+.boleto {
+  --notch: 10px;
+  mask:
+    radial-gradient(circle at 0 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat;
+}
+
+@layer base {
+  :where(a, button, input, textarea, select, summary):focus-visible {
+    outline: 3px solid var(--color-inst);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .bolilla-rueda {
+    animation: none;
+  }
+}
