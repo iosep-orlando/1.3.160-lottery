@@ -57,13 +57,15 @@ describe("webhook de Stripe", () => {
 });
 
 describe("sesión de Checkout", () => {
-  it("en pesos, con el precio de la base, vence a la media hora y vuelve con el id de la sesión", () => {
+  it("en pesos, con el precio de la base, vence con margen sobre el mínimo de Stripe y vuelve con el id de la sesión", () => {
     const now = new Date("2026-12-01T12:00:00Z");
     const p = ticketSessionParams({ paymentId: "p1", lotteryId: "L1", lotteryName: "Navidad", numberLabel: "07", amountCents: 500_000, email: "a@b.co", origin: "https://x.test", now });
     expect(p.line_items![0]).toEqual({ quantity: 1, price_data: { currency: "ars", unit_amount: 500_000, product_data: { name: "Boleto N.º 07 · Navidad" } } });
     expect(p.success_url).toBe("https://x.test/checkout/exito?session_id={CHECKOUT_SESSION_ID}");
     expect(p.cancel_url).toBe("https://x.test/loterias/L1?cancelado=1");
-    expect(p.expires_at).toBe(now.getTime() / 1000 + 30 * 60);
+    expect(p.expires_at).toBe(now.getTime() / 1000 + 31 * 60);
+    // Stripe rechaza menos de 30 minutos: el minuto de más cubre la demora del pedido.
+    expect(p.expires_at! - now.getTime() / 1000).toBeGreaterThan(30 * 60);
     expect(p.metadata).toEqual({ paymentId: "p1", lotteryId: "L1" });
   });
   it("el PaymentIntent, venga como texto o como objeto", () => {

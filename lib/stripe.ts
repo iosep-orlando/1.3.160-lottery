@@ -20,8 +20,13 @@ export function getStripe(): Stripe {
   return client;
 }
 
-/** Media hora para pagar: el mínimo que acepta Stripe para que una sesión venza. */
-export const CHECKOUT_TTL_SECONDS = 30 * 60;
+/**
+ * Para pagar: 31 minutos. Stripe exige que una sesión dure AL MENOS 30
+ * minutos desde que la recibe; con 30 justos, los milisegundos que tarda el
+ * pedido (y el redondeo al segundo) a veces la dejaban en 29:59 y Stripe la
+ * rechazaba. El minuto de más es el margen.
+ */
+export const CHECKOUT_TTL_SECONDS = 31 * 60;
 
 export interface TicketCheckoutInput {
   paymentId: string;

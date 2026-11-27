@@ -25,7 +25,8 @@ reales. El enunciado original está en [README-enunciado.md](README-enunciado.md
 
 ## Demo
 
-Pendiente de publicar (ver [Despliegue](#despliegue)).
+**https://la-bolilla-lottery.onrender.com** (plan gratuito: si estuvo un rato
+sin visitas, tarda unos 50 segundos en despertar).
 
 | Para entrar como | Email |
 |------------------|-------|
@@ -198,6 +199,22 @@ Stripe en modo de prueba. La configuración está en [`render.yaml`](render.yaml
    read -rs -p "Cadena de Atlas: " ATLAS; echo
    MONGODB_URI="$ATLAS" SEED_ADMIN_EMAIL=admin@demo.test ADMIN_EMAILS=admin@demo.test npm run seed; unset ATLAS
    ```
+
+Comprobado en la versión publicada:
+
+- ingreso con el enlace de la bandeja de demo;
+- compra de un número con la tarjeta de prueba en Stripe Checkout, con el
+  boleto confirmado y su mail en la bandeja.
+
+Un error que apareció recién en la demo: a veces Stripe rechazaba el pago
+(«No pudimos iniciar el pago en Stripe»). La sesión se pedía con un
+vencimiento de 30 minutos justos, el mínimo de Stripe, y con la demora del
+pedido a veces llegaba con 29:59. Ahora vence a los 31 minutos.
+
+Un tropiezo del despliegue, por si le pasa a otro: el secreto del webhook
+(`whsec_…`) quedó cargado en `STRIPE_SECRET_KEY`, y Stripe rechazaba el pago
+con «Invalid API Key». En el registro de Render se ve el motivo exacto: la
+clave secreta empieza con `sk_test_` y el secreto del webhook con `whsec_`.
 
 Lo que implica el plan gratuito:
 
@@ -397,6 +414,10 @@ Lo que se revisó y cambió sobre lo generado:
 - **La simulación encontró un error:** después de entrar, la cabecera y el
   botón de comprar seguían como «sin sesión», porque el layout raíz no se
   vuelve a pedir al navegar. Se agregó `router.refresh()` al entrar.
+- **Un error que solo apareció en la demo:** la sesión de pago se pedía con
+  un vencimiento de 30 minutos justos, el mínimo de Stripe, y a veces llegaba
+  con 29:59 y se rechazaba. El simulador de Stripe no controlaba ese mínimo;
+  el Stripe real sí. Ahora vence a los 31 minutos, y un test lo controla.
 - **La simulación encontró otro:** la página de una lotería leía la hora
   antes que los datos del pedido, y Next.js 16 lo marcaba como error al
   prerenderizar. Se agregó `connection()` al principio.
